@@ -74,7 +74,7 @@ Create a `.env` file in the root directory:
 PORT=5000
 STRIPE_SECRET_KEY=your_stripe_secret_key
 ```
-![Stripe Payment Intent](./ss/s3.png)
+![Stripe Payment Intent](./ss/s4.png)
 
 
 Get your Stripe test secret key from:
