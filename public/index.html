@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stripe Backend — Test Console</title>
+<style>
+    :root {
+        --bg: #0f1115;
+        --panel: #171a21;
+        --panel2: #1e222b;
+        --border: #2a2f3a;
+        --text: #e6e8ec;
+        --muted: #8b93a3;
+        --accent: #635bff;
+        --ok: #2fbf71;
+        --warn: #e0a300;
+        --bad: #e5484d;
+    }
+
+    @media (prefers-color-scheme: light) {
+        :root {
+            --bg: #f5f6f8;
+            --panel: #ffffff;
+            --panel2: #f0f2f5;
+            --border: #dde1e7;
+            --text: #14161a;
+            --muted: #626b7a;
+        }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border);
+        background: var(--panel);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    h1 { font-size: 17px; margin: 0; font-weight: 650; }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+    .dot.up { background: var(--ok); }
+    .dot.down { background: var(--bad); }
+
+    main {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 18px;
+        align-items: start;
+    }
+
+    section {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 18px;
+    }
+
+    section h2 {
+        margin: 0 0 4px;
+        font-size: 14px;
+        font-weight: 650;
+    }
+
+    section p.hint {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 12.5px;
+    }
+
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+
+    input, select {
+        width: 100%;
+        padding: 9px 11px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: var(--panel2);
+        color: var(--text);
+        font-size: 13.5px;
+        font-family: inherit;
+    }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+    button {
+        padding: 9px 14px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: var(--panel2);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 550;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.danger { color: var(--bad); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+
+    pre {
+        margin: 12px 0 0;
+        padding: 11px;
+        background: var(--panel2);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        font-size: 12px;
+        line-height: 1.45;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 300px;
+        overflow: auto;
+        font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 650;
+        letter-spacing: .02em;
+    }
+    .s-ok   { background: rgba(47,191,113,.16);  color: var(--ok); }
+    .s-warn { background: rgba(224,163,0,.16);   color: var(--warn); }
+    .s-bad  { background: rgba(229,72,77,.16);   color: var(--bad); }
+
+    .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 13px; margin-top: 12px; }
+    .kv dt { color: var(--muted); }
+    .kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 550; }
+    td { font-family: ui-monospace, Consolas, monospace; }
+
+    .cards { font-size: 12px; margin-top: 10px; }
+    .cards code {
+        background: var(--panel2);
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-family: ui-monospace, Consolas, monospace;
+    }
+    .cards div { padding: 4px 0; border-bottom: 1px solid var(--border); }
+    .cards div:last-child { border: 0; }
+
+    .banner {
+        grid-column: 1 / -1;
+        padding: 13px 16px;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        font-size: 13.5px;
+    }
+    .banner.ok  { border-color: var(--ok);  background: rgba(47,191,113,.10); }
+    .banner.bad { border-color: var(--bad); background: rgba(229,72,77,.10); }
+</style>
+</head>
+<body>
+
+<header>
+    <span class="dot" id="health-dot"></span>
+    <h1>Stripe Backend — Test Console</h1>
+    <span style="color:var(--muted);font-size:12.5px" id="health-text">checking…</span>
+    <span style="margin-left:auto;color:var(--muted);font-size:12px" id="identity">not signed in</span>
+</header>
+
+<main>
+
+    <div id="return-banner" class="banner" hidden></div>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section>
+        <h2>1 · Identity</h2>
+        <p class="hint">
+            Creates the user in MongoDB on first subscribe. With no
+            <code>JWT_SECRET</code> set, requests authenticate with the
+            dev-only <code>x-user-email</code> header.
+        </p>
+
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="you@example.com">
+
+        <div class="row">
+            <button class="primary" onclick="saveIdentity()">Use this email</button>
+            <button onclick="loadUser()">Inspect DB record</button>
+            <button class="danger" onclick="signOut()">Clear</button>
+        </div>
+
+        <pre id="out-identity">No identity set.</pre>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section>
+        <h2>2 · Profile &amp; subscription status</h2>
+        <p class="hint">
+            <code>GET /api/payment/subscription/status</code> — entitlement is
+            read from MongoDB, which the webhooks keep in sync.
+        </p>
+
+        <div class="row">
+            <button class="primary" onclick="loadStatus()">Refresh status</button>
+        </div>
+
+        <dl class="kv" id="status-kv" hidden>
+            <dt>Premium</dt><dd id="st-premium">—</dd>
+            <dt>Plan</dt><dd id="st-plan">—</dd>
+            <dt>Status</dt><dd id="st-status">—</dd>
+            <dt>Renews / ends</dt><dd id="st-period">—</dd>
+            <dt>Cancelling</dt><dd id="st-cancel">—</dd>
+        </dl>
+
+        <pre id="out-status">Not loaded.</pre>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section>
+        <h2>3 · Subscription checkout</h2>
+        <p class="hint">
+            <code>POST /api/payment/create-subscription</code> — creates the
+            user, reuses the Stripe customer, and blocks a second concurrent
+            subscription with a 409.
+        </p>
+
+        <div class="row">
+            <button class="primary" onclick="startSubscription()">Subscribe → Stripe Checkout</button>
+        </div>
+
+        <pre id="out-sub">Not started.</pre>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section>
+        <h2>4 · Manage subscription</h2>
+        <p class="hint">
+            Cancel schedules the end of the paid period; access continues until
+            <code>currentPeriodEnd</code>. Both fire webhooks that write back.
+        </p>
+
+        <div class="row">
+            <button onclick="manage('cancel')">Cancel at period end</button>
+            <button onclick="manage('resume')">Resume</button>
+        </div>
+
+        <pre id="out-manage">Not run.</pre>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section>
+        <h2>5 · Premium route protection</h2>
+        <p class="hint">
+            <code>GET /api/payment/premium</code> — expect 401 with no
+            identity, 403 without a subscription, 200 once premium is active.
+        </p>
+
+        <div class="row">
+            <button class="primary" onclick="checkPremium(true)">Call as me</button>
+            <button onclick="checkPremium(false)">Call anonymously</button>
+        </div>
+
+        <pre id="out-premium">Not called.</pre>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section>
+        <h2>6 · One-time payment</h2>
+        <p class="hint">
+            Amount comes from the server catalog. The tamper button sends a
+            forged <code>amount</code> to prove the client can no longer set
+            the price.
+        </p>
+
+        <label for="product">Product</label>
+        <select id="product">
+            <option value="tshirt">tshirt — ₹400.00</option>
+            <option value="hacked">hacked — (not in catalog)</option>
+        </select>
+
+        <div class="row">
+            <button class="primary" onclick="oneTime()">Checkout → Stripe</button>
+            <button onclick="paymentIntent()">Create PaymentIntent</button>
+            <button class="danger" onclick="tamper()">Tamper: amount = 1</button>
+        </div>
+
+        <pre id="out-onetime">Not called.</pre>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section>
+        <h2>7 · Webhook deliveries</h2>
+        <p class="hint">
+            Live view of the <code>WebhookEvent</code> collection —
+            <code>processed:false</code> with an error means Stripe will retry.
+        </p>
+
+        <div class="row">
+            <button class="primary" onclick="loadEvents()">Refresh</button>
+            <button onclick="toggleAuto()" id="auto-btn">Auto-refresh: off</button>
+        </div>
+
+        <div id="events-table"></div>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section>
+        <h2>8 · Fake payment detection</h2>
+        <p class="hint">
+            Fraud verdicts scored by <code>fraud.service.js</code>. Only
+            non-passing checks are stored, so an empty list means everything
+            cleared.
+        </p>
+
+        <div class="row">
+            <button class="primary" onclick="loadFlags()">Refresh flags</button>
+            <button onclick="loadCards()">Card reuse</button>
+        </div>
+
+        <pre id="out-fraud">Not loaded.</pre>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section>
+        <h2>9 · Stripe test cards</h2>
+        <p class="hint">Any future expiry, any CVC. The lower rows exercise the fraud rules.</p>
+
+        <div class="cards">
+            <div><code>4242 4242 4242 4242</code> — succeeds</div>
+            <div><code>4000 0000 0000 0002</code> — card declined</div>
+            <div><code>4000 0000 0000 9995</code> — insufficient funds</div>
+            <div><code>4100 0000 0000 0019</code> — Radar blocks it → <b>RADAR_BLOCKED</b></div>
+            <div><code>4000 0000 0000 0101</code> — CVC check fails → <b>CVC_CHECK_FAILED</b></div>
+            <div><code>4000 0000 0000 0036</code> — postal check fails → <b>POSTAL_CHECK_FAILED</b></div>
+            <div><code>4000 0000 0000 0259</code> — disputed as fraudulent → card blacklisted</div>
+        </div>
+    </section>
+
+</main>
+
+<script>
+const API = "";
+
+let auto = null;
+
+/* ---------------- identity ---------------- */
+
+const email = () => localStorage.getItem("testEmail") || "";
+const token = () => localStorage.getItem("testToken") || "";
+
+function authHeaders() {
+    const h = {};
+    if (token()) h["Authorization"] = "Bearer " + token();
+    else if (email()) h["x-user-email"] = email();
+    return h;
+}
+
+function renderIdentity() {
+    const el = document.getElementById("identity");
+    el.textContent = email()
+        ? (email() + (token() ? " · JWT" : " · dev header"))
+        : "not signed in";
+    document.getElementById("email").value = email();
+}
+
+function saveIdentity() {
+    const v = document.getElementById("email").value.trim().toLowerCase();
+    if (!v) return show("out-identity", { error: "Enter an email first" });
+    localStorage.setItem("testEmail", v);
+    renderIdentity();
+    show("out-identity", { saved: v, note: "Subscribe to create this user in MongoDB." });
+}
+
+function signOut() {
+    localStorage.removeItem("testEmail");
+    localStorage.removeItem("testToken");
+    renderIdentity();
+    show("out-identity", "Cleared.");
+}
+
+/* ---------------- helpers ---------------- */
+
+function show(id, data, status) {
+    const el = document.getElementById(id);
+    const body = typeof data === "string" ? data : JSON.stringify(data, null, 2);
+    el.textContent = (status ? "HTTP " + status + "\n\n" : "") + body;
+}
+
+async function call(path, options = {}) {
+    const res = await fetch(API + path, options);
+    let body;
+    try { body = await res.json(); } catch { body = await res.text(); }
+    return { status: res.status, body };
+}
+
+function requireEmail(outId) {
+    if (!email()) {
+        show(outId, "Set an email in panel 1 first.");
+        return false;
+    }
+    return true;
+}
+
+/* ---------------- health ---------------- */
+
+async function health() {
+    try {
+        const res = await fetch(API + "/api/health");
+        const dot = document.getElementById("health-dot");
+        dot.className = "dot " + (res.ok ? "up" : "down");
+        document.getElementById("health-text").textContent =
+            res.ok ? "backend reachable on :5000" : "backend error " + res.status;
+    } catch {
+        document.getElementById("health-dot").className = "dot down";
+        document.getElementById("health-text").textContent =
+            "backend unreachable — is `npm run dev` running?";
+    }
+}
+
+/* ---------------- panels ---------------- */
+
+async function loadUser() {
+    if (!requireEmail("out-identity")) return;
+    const r = await call("/api/dev/user?email=" + encodeURIComponent(email()));
+    show("out-identity", r.body, r.status);
+}
+
+async function loadStatus() {
+    if (!requireEmail("out-status")) return;
+
+    const r = await call("/api/payment/subscription/status", { headers: authHeaders() });
+    show("out-status", r.body, r.status);
+
+    const kv = document.getElementById("status-kv");
+
+    if (r.status !== 200) { kv.hidden = true; return; }
+
+    kv.hidden = false;
+    const s = r.body.subscription || {};
+
+    document.getElementById("st-premium").innerHTML = r.body.hasPremium
+        ? '<span class="status s-ok">ACTIVE</span>'
+        : '<span class="status s-bad">NO ACCESS</span>';
+
+    document.getElementById("st-plan").textContent = s.plan || "—";
+    document.getElementById("st-status").textContent = s.status || "—";
+
+    document.getElementById("st-period").textContent = s.currentPeriodEnd
+        ? new Date(s.currentPeriodEnd).toLocaleString()
+        : "—";
+
+    document.getElementById("st-cancel").innerHTML = s.cancelAtPeriodEnd
+        ? '<span class="status s-warn">CANCELS AT PERIOD END</span>'
+        : "no";
+}
+
+async function startSubscription() {
+    if (!requireEmail("out-sub")) return;
+
+    show("out-sub", "Creating checkout session…");
+
+    const r = await call("/api/payment/create-subscription", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userEmail: email() })
+    });
+
+    show("out-sub", r.body, r.status);
+
+    if (r.body && r.body.token) localStorage.setItem("testToken", r.body.token);
+    renderIdentity();
+
+    if (r.status === 200 && r.body.url) {
+        show("out-sub", { redirecting: r.body.url }, r.status);
+        window.location = r.body.url;
+    }
+}
+
+async function manage(action) {
+    if (!requireEmail("out-manage")) return;
+
+    const r = await call("/api/payment/subscription/" + action, {
+        method: "POST",
+        headers: authHeaders()
+    });
+
+    show("out-manage", r.body, r.status);
+    loadStatus();
+}
+
+async function checkPremium(asMe) {
+    const r = await call("/api/payment/premium", {
+        headers: asMe ? authHeaders() : {}
+    });
+
+    const verdict = r.status === 200 ? "ACCESS GRANTED"
+        : r.status === 403 ? "BLOCKED — no active subscription (correct)"
+        : r.status === 401 ? "BLOCKED — not authenticated (correct)"
+        : "unexpected";
+
+    show("out-premium", { verdict, response: r.body }, r.status);
+}
+
+async function oneTime() {
+    const r = await call("/api/payment/create-session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify({ productKey: document.getElementById("product").value })
+    });
+
+    show("out-onetime", r.body, r.status);
+
+    if (r.status === 200 && r.body.url) window.location = r.body.url;
+}
+
+async function paymentIntent() {
+    const r = await call("/api/payment/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify({ productKey: document.getElementById("product").value })
+    });
+
+    show("out-onetime", r.body, r.status);
+}
+
+async function tamper() {
+    const r = await call("/api/payment/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify({ productKey: "tshirt", amount: 1, unitAmount: 1 })
+    });
+
+    const note = (r.body && r.body.amount === 40000)
+        ? "Server ignored the forged amount and used the catalog price (40000). Vulnerability closed."
+        : "Check the amount returned — it must come from the catalog, not the request.";
+
+    show("out-onetime", { sent: { productKey: "tshirt", amount: 1 }, note, response: r.body }, r.status);
+}
+
+async function loadEvents() {
+    const r = await call("/api/dev/webhook-events");
+    const el = document.getElementById("events-table");
+
+    if (r.status !== 200) {
+        el.innerHTML = '<pre>' + JSON.stringify(r.body, null, 2) + '</pre>';
+        return;
+    }
+
+    if (!r.body.events.length) {
+        el.innerHTML = '<pre>No webhook events yet. Complete a checkout, or run `stripe listen --forward-to localhost:5000/api/payment/webhook`.</pre>';
+        return;
+    }
+
+    el.innerHTML =
+        '<table><tr><th>Type</th><th>State</th><th>Tries</th><th>When</th></tr>' +
+        r.body.events.map(e =>
+            '<tr><td>' + e.type + '</td><td>' +
+            (e.processed
+                ? '<span class="status s-ok">done</span>'
+                : '<span class="status s-bad">retrying</span>') +
+            '</td><td>' + (e.attempts || 1) + '</td><td>' +
+            new Date(e.createdAt).toLocaleTimeString() + '</td></tr>' +
+            (e.lastError
+                ? '<tr><td colspan="4" style="color:var(--bad)">' + e.lastError + '</td></tr>'
+                : '')
+        ).join('') + '</table>';
+}
+
+async function loadFlags() {
+    const r = await call("/api/dev/fraud-flags");
+
+    if (r.status === 200 && !r.body.flags.length) {
+        show("out-fraud", "No fraud flags — every payment so far passed all checks.");
+        return;
+    }
+
+    show("out-fraud", r.body, r.status);
+}
+
+async function loadCards() {
+    const r = await call("/api/dev/cards");
+    show("out-fraud", r.body, r.status);
+}
+
+function toggleAuto() {
+    const btn = document.getElementById("auto-btn");
+
+    if (auto) {
+        clearInterval(auto);
+        auto = null;
+        btn.textContent = "Auto-refresh: off";
+    } else {
+        auto = setInterval(() => { loadEvents(); loadStatus(); }, 3000);
+        btn.textContent = "Auto-refresh: on";
+    }
+}
+
+/* ---------------- checkout return ---------------- */
+
+function handleReturn() {
+    const path = window.location.pathname;
+    const banner = document.getElementById("return-banner");
+
+    if (path === "/success") {
+        banner.hidden = false;
+        banner.className = "banner ok";
+        banner.innerHTML =
+            "<b>Checkout completed.</b> Stripe has redirected you back. " +
+            "Premium is granted by the webhook, not this redirect — hit " +
+            "<b>Refresh status</b> in panel 2 and watch panel 7 for the event.";
+        loadEvents();
+    } else if (path === "/cancel") {
+        banner.hidden = false;
+        banner.className = "banner bad";
+        banner.textContent = "Checkout cancelled — nothing was charged.";
+    }
+}
+
+/* ---------------- boot ---------------- */
+
+renderIdentity();
+health();
+handleReturn();
+if (email()) { loadStatus(); }
+loadEvents();
+</script>
+
+</body>
+</html>
